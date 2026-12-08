@@ -1,0 +1,32 @@
+{
+  "name": "opifex-ui-motion",
+  "version": "1.0.0",
+  "description": "Drop-in physics motions, WebGL shaders, and Web Audio micro-SFX for AI coding agents (Claude Code, Cursor, Antigravity, Codex) — zero dependencies.",
+  "type": "module",
+  "main": "presets.mjs",
+  "bin": {
+    "opifex-ui-motion": "./cli.mjs",
+    "opifex-ui-motion-mcp": "./mcp.mjs"
+  },
+  "keywords": [
+    "claude-code",
+    "cursor",
+    "antigravity",
+    "ai-agents",
+    "mcp",
+    "ui-animation",
+    "webgl",
+    "shaders",
+    "micro-interactions",
+    "tailwindcss",
+    "motion",
+    "opifex"
+  ],
+  "homepage": "https://jalixreal.github.io/opifex-ui-motion/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jalixreal/opifex-ui-motion.git"
+  },
+  "author": "Opifex Technologies (https://opifex.com.tr)",
+  "license": "MIT"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "opifex-ui-motion",
+  "displayName": "Opifex UI Motion",
+  "description": "30 drop-in physics motions, WebGL shaders, and Web Audio micro-SFX with CLI and MCP server for coding agents.",
+  "homepage": "https://jalixreal.github.io/opifex-ui-motion/",
+  "repository": "https://github.com/jalixreal/opifex-ui-motion",
+  "author": "Opifex Technologies",
+  "suggestedPrompts": [
+    "Add a magnetic button and spotlight bento cards using opifex-ui-motion",
+    "Upgrade this hero with kinetic split text and a subtle WebGL aurora shader",
+    "Add tactile Web Audio micro-SFX to all interactive buttons"
+  ]
+}

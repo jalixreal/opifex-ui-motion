@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opifex UI Motion — 30 Drop-In Physics Motions, Shaders &amp; Micro-SFX for Coding Agents</title>
+  <meta name="description" content="Stop shipping static AI-slop UIs. 30 zero-dependency physics motions, WebGL/Canvas shaders, and Web Audio micro-SFX with CLI, Skill, and MCP server." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07070c;
+      --surface: #0f0f18;
+      --line: rgba(255, 255, 255, 0.09);
+      --fg: #f4f4fa;
+      --muted: #9494a8;
+      --accent: #7c6cff;
+      --accent-fg: #c6baff;
+      --cyan: #38bdf8;
+      --ok: #3ddc97;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse 65% 40% at 50% -10%, rgba(124, 108, 255, 0.22), transparent 70%), var(--bg);
+      color: var(--fg);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    header {
+      position: sticky; top: 0; z-index: 40;
+      height: 62px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      background: rgba(7, 7, 12, 0.8); backdrop-filter: blur(14px);
+      padding: 0 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14.5px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      height: 36px; padding: 0 14px; border-radius: 8px;
+      border: 1px solid var(--line); background: var(--surface);
+      color: var(--fg); font-size: 13px; font-weight: 500; text-decoration: none; cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.22,1,0.36,1), border-color 0.16s ease;
+    }
+    .btn:hover { border-color: rgba(165, 148, 255, 0.45); }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary {
+      background: linear-gradient(180deg, #8b7cff, #6d5dfc);
+      border-color: rgba(255,255,255,0.16);
+      color: #fff;
+      box-shadow: 0 10px 26px -8px rgba(124, 108, 255, 0.65);
+    }
+
+    .hero { text-align: center; padding: 76px 0 54px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 13px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--surface);
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent-fg);
+      margin-bottom: 20px;
+    }
+    .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+    h1 {
+      margin: 0 auto 16px; max-width: 780px;
+      font-size: clamp(34px, 5vw, 56px); line-height: 1.07; letter-spacing: -0.035em;
+    }
+    h1 span {
+      background: linear-gradient(120deg, #d8ccff, #9b8cff 50%, #38bdf8);
+      -webkit-background-clip: text; color: transparent;
+    }
+    .sub {
+      margin: 0 auto 28px; max-width: 600px;
+      color: var(--muted); font-size: 15.5px; line-height: 1.65;
+    }
+    .cmd-box {
+      display: inline-flex; align-items: center; gap: 12px;
+      padding: 10px 14px 10px 18px; border-radius: 10px;
+      background: #0d0d16; border: 1px solid rgba(165, 148, 255, 0.35);
+      font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--accent-fg);
+    }
+
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin: 44px 0 18px; flex-wrap: wrap; gap: 12px; }
+    .section-head h2 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab {
+      height: 30px; padding: 0 12px; border-radius: 7px;
+      border: 1px solid var(--line); background: var(--surface);
+      color: var(--muted); font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .tab.active { border-color: rgba(165,148,255,0.45); background: rgba(124,108,255,0.18); color: #fff; }
+
+    /* Interactive Demo Grid */
+    .demo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 56px; }
+    .card {
+      position: relative; overflow: hidden;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 14px; padding: 20px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      --mx: 50%; --my: 50%;
+      transition: border-color 0.2s ease, transform 0.2s cubic-bezier(0.22,1,0.36,1);
+    }
+    .card::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(320px circle at var(--mx) var(--my), rgba(124,108,255,0.16), transparent 65%);
+      opacity: 0; transition: opacity 0.22s ease; pointer-events: none;
+    }
+    .card:hover::before { opacity: 1; }
+    .card:hover { border-color: rgba(165,148,255,0.35); }
+    .card > * { position: relative; z-index: 1; }
+
+    .stage {
+      height: 118px; border-radius: 10px;
+      background: #080810; border: 1px solid rgba(255,255,255,0.06);
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card-meta h3 { margin: 0; font-size: 14.5px; }
+    .cat { font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 2px 7px; border-radius: 5px; background: rgba(124,108,255,0.16); color: var(--accent-fg); text-transform: uppercase; }
+    .card p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .cli-tag { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #7c7c96; }
+    .copy-mini {
+      height: 26px; padding: 0 10px; border-radius: 6px;
+      border: 1px solid var(--line); background: rgba(255,255,255,0.04);
+      color: var(--fg); font-size: 11px; cursor: pointer;
+    }
+    .copy-mini:hover { border-color: rgba(165,148,255,0.45); color: var(--accent-fg); }
+
+    /* Live demo elements */
+    .demo-mag { padding: 10px 18px; border-radius: 9px; background: linear-gradient(180deg, #8b7cff, #6d5dfc); color: #fff; font-weight: 600; font-size: 13px; border: none; cursor: pointer; transition: transform 0.2s cubic-bezier(0.22,1,0.36,1); }
+    .demo-tilt { width: 140px; height: 76px; border-radius: 10px; background: linear-gradient(135deg, rgba(124,108,255,0.28), rgba(56,189,248,0.18)); border: 1px solid rgba(196,181,255,0.4); display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #fff; transition: transform 0.16s ease; }
+    @keyframes beamSpin { to { transform: rotate(360deg); } }
+    .demo-beam { position: relative; padding: 1.5px; border-radius: 10px; overflow: hidden; }
+    .demo-beam::before { content: ''; position: absolute; inset: -80%; background: conic-gradient(from 0deg, transparent 65%, #7c6cff, #38bdf8, transparent 98%); animation: beamSpin 3.4s linear infinite; }
+    .demo-beam-in { position: relative; background: #0c0c15; padding: 14px 20px; border-radius: 9px; font-size: 12px; font-weight: 600; }
+    @keyframes sweep { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+    .demo-shimmer { font-size: 20px; font-weight: 700; background: linear-gradient(110deg, #fff 30%, #c4b5fd 50%, #38bdf8 60%, #fff 78%); background-size: 200% auto; -webkit-background-clip: text; color: transparent; animation: sweep 3.6s linear infinite; }
+    .demo-cipher { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; color: var(--cyan); cursor: pointer; }
+    .sfx-row { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; }
+
+    footer { border-top: 1px solid var(--line); padding: 28px 0 40px; text-align: center; color: var(--muted); font-size: 12.5px; }
+    footer a { color: var(--accent-fg); text-decoration: none; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #141422; border: 1px solid rgba(165,148,255,0.45); color: #fff; padding: 10px 14px; border-radius: 9px; font-size: 12.5px; opacity: 0; transform: translateY(8px); transition: all 0.2s ease; pointer-events: none; z-index: 90; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 900px) { .demo-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 600px) { .demo-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="brand-dot"></span><span>opifex-ui-motion</span></div>
+    <div class="nav-right">
+      <a href="https://github.com/jalixreal/opifex-ui-motion" target="_blank" class="btn">GitHub ↗</a>
+      <a href="https://opifex.com.tr" target="_blank" class="btn btn-primary">Opifex Studio</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="pill"><span class="pulse"></span> 30 Zero-Dependency Presets · CLI · AI Skill · MCP Server</div>
+      <h1>Stop shipping static AI UIs.<br /><span>Give your agent real motion.</span></h1>
+      <p class="sub">Drop-in physics interactions, pointer-tracked spotlights, kinetic typography, Canvas/WebGL shaders, and synthesized Web Audio micro-SFX built for Claude Code, Cursor, Antigravity, and Codex.</p>
+      <div class="cmd-box">
+        <span>npx opifex-ui-motion init</span>
+        <button class="copy-mini" id="copy-init">Copy</button>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <h2>Live Interactive Playground (Hover &amp; Click Everything)</h2>
+      <div class="tabs" id="cat-tabs">
+        <button class="tab active" data-cat="all">All (30)</button>
+        <button class="tab" data-cat="physics">Physics</button>
+        <button class="tab" data-cat="surfaces">Surfaces</button>
+        <button class="tab" data-cat="typography">Typography</button>
+        <button class="tab" data-cat="shaders">Shaders</button>
+        <button class="tab" data-cat="audio">Micro-SFX</button>
+      </div>
+    </div>
+
+    <div class="demo-grid" id="demo-grid"></div>
+  </main>
+
+  <footer>
+    Built by <a href="https://opifex.com.tr" target="_blank">Opifex Technologies</a> · MIT License · <a href="https://github.com/jalixreal/opifex-ui-motion" target="_blank">jalixreal/opifex-ui-motion</a>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { PRESETS } from './presets.mjs';
+
+    const grid = document.getElementById('demo-grid');
+    const toast = document.getElementById('toast');
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function playTone(freq1, freq2, dur = 0.04, type = 'sine') {
+      const c = new (window.AudioContext || window.webkitAudioContext)();
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq1, c.currentTime);
+      if (freq2) o.frequency.exponentialRampToValueAtTime(freq2, c.currentTime + dur);
+      g.gain.setValueAtTime(0.07, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur + 0.01);
+      o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + dur + 0.02);
+    }
+
+    function makeStageHtml(p) {
+      if (p.id === 'magnetic-button') return `<button class="demo-mag" data-demo="mag">Hover Magnet</button>`;
+      if (p.id === 'holo-tilt') return `<div class="demo-tilt" data-demo="tilt">MOVE CURSOR</div>`;
+      if (p.id === 'glow-beam') return `<div class="demo-beam"><div class="demo-beam-in">Orbital Beam</div></div>`;
+      if (p.id === 'gradient-sweep') return `<div class="demo-shimmer">Opifex Motion</div>`;
+      if (p.id === 'cipher-scramble') return `<div class="demo-cipher" data-demo="cipher">DECRYPT_ME</div>`;
+      if (p.id === 'webgl-aurora' || p.id === 'starfield-warp') return `<canvas data-demo="${p.id}" style="width:100%;height:100%;display:block;"></canvas>`;
+      if (p.id === 'radar-pulse') return `<span class="pulse" style="width:12px;height:12px;"></span>`;
+      if (p.category === 'audio') return `<button class="btn" data-demo="sfx" data-sfx="${p.id}">🔊 Play ${p.name.split(' ')[0]}</button>`;
+      return `<div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#c6baff;">.${p.id}</div>`;
+    }
+
+    function render(cat = 'all') {
+      const list = cat === 'all' ? PRESETS : PRESETS.filter((p) => p.category === cat);
+      grid.innerHTML = list.map((p) => `
+        <article class="card">
+          <div class="stage">${makeStageHtml(p)}</div>
+          <div>
+            <div class="card-meta"><h3>${p.name}</h3><span class="cat">${p.category}</span></div>
+            <p style="margin-top:6px;">${p.summary}</p>
+          </div>
+          <div class="card-foot">
+            <span class="cli-tag">add ${p.id}</span>
+            <button class="copy-mini" data-copy="${p.id}">Copy CLI</button>
+          </div>
+        </article>
+      `).join('');
+
+      // Spotlight tracking on all cards
+      grid.querySelectorAll('.card').forEach((card) => {
+        card.addEventListener('pointermove', (e) => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+          card.style.setProperty('--my', `${e.clientY - r.top}px`);
+        });
+      });
+
+      // Magnetic demo
+      grid.querySelectorAll('[data-demo="mag"]').forEach((el) => {
+        el.addEventListener('pointermove', (e) => {
+          const r = el.getBoundingClientRect();
+          el.style.transform = `translate3d(${(e.clientX - r.left - r.width / 2) * 0.35}px, ${(e.clientY - r.top - r.height / 2) * 0.35}px, 0)`;
+        });
+        el.addEventListener('pointerleave', () => { el.style.transform = 'translate3d(0,0,0)'; });
+      });
+
+      // Tilt demo
+      grid.querySelectorAll('[data-demo="tilt"]').forEach((el) => {
+        el.addEventListener('pointermove', (e) => {
+          const r = el.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width - 0.5;
+          const py = (e.clientY - r.top) / r.height - 0.5;
+          el.style.transform = `perspective(700px) rotateX(${-py * 22}deg) rotateY(${px * 22}deg)`;
+        });
+        el.addEventListener('pointerleave', () => { el.style.transform = 'perspective(700px) rotateX(0) rotateY(0)'; });
+      });
+
+      // Cipher demo
+      grid.querySelectorAll('[data-demo="cipher"]').forEach((el) => {
+        const final = 'OPIFEX_MOTION';
+        el.addEventListener('pointerenter', () => {
+          const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%';
+          let f = 0;
+          const iv = setInterval(() => {
+            el.textContent = final.split('').map((c, i) => (i < f / 2 ? c : chars[Math.floor(Math.random() * chars.length)])).join('');
+            if (++f > final.length * 2) { el.textContent = final; clearInterval(iv); }
+          }, 22);
+        });
+      });
+
+      // Live Aurora & Star Warp canvas previews
+      grid.querySelectorAll('canvas[data-demo="webgl-aurora"]').forEach((cv) => {
+        const ctx = cv.getContext('2d'); let t = 0;
+        (function loop() {
+          if (!document.body.contains(cv)) return;
+          const w = cv.width = cv.clientWidth || 300, h = cv.height = cv.clientHeight || 118;
+          ctx.clearRect(0, 0, w, h);
+          for (let i = 0; i < 3; i++) {
+            const x = w * (0.25 + i * 0.25 + Math.sin(t + i * 2) * 0.16), y = h * (0.5 + Math.cos(t * 0.7 + i) * 0.22);
+            const g = ctx.createRadialGradient(x, y, 0, x, y, w * 0.42);
+            g.addColorStop(0, i === 1 ? 'rgba(56,189,248,0.38)' : 'rgba(124,108,255,0.42)');
+            g.addColorStop(1, 'transparent');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+          }
+          t += 0.02; requestAnimationFrame(loop);
+        })();
+      });
+
+      grid.querySelectorAll('canvas[data-demo="starfield-warp"]').forEach((cv) => {
+        const ctx = cv.getContext('2d');
+        const stars = Array.from({ length: 70 }, () => ({ x: (Math.random() - 0.5) * 320, y: (Math.random() - 0.5) * 180, z: Math.random() * 180 + 1 }));
+        (function loop() {
+          if (!document.body.contains(cv)) return;
+          const w = cv.width = cv.clientWidth || 300, h = cv.height = cv.clientHeight || 118;
+          ctx.fillStyle = 'rgba(8,8,16,0.38)'; ctx.fillRect(0, 0, w, h);
+          stars.forEach((s) => {
+            s.z -= 2.4; if (s.z <= 1) s.z = 180;
+            ctx.fillStyle = '#c4b5fd'; ctx.fillRect((s.x / s.z) * 110 + w / 2, (s.y / s.z) * 110 + h / 2, 2, 2);
+          });
+          requestAnimationFrame(loop);
+        })();
+      });
+
+      // Audio buttons
+      grid.querySelectorAll('[data-demo="sfx"]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.sfx;
+          if (id === 'sfx-click') playTone(760, 260, 0.03);
+          else if (id === 'sfx-hover') playTone(1260, 980, 0.02, 'triangle');
+          else if (id === 'sfx-pop') playTone(340, 880, 0.065);
+          else if (id === 'sfx-success') { playTone(587, 587, 0.09); setTimeout(() => playTone(880, 880, 0.14), 80); }
+          else playTone(520, 780, 0.05, 'triangle');
+        });
+      });
+
+      // Copy CLI
+      grid.querySelectorAll('[data-copy]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cmd = `npx opifex-ui-motion add ${btn.dataset.copy}`;
+          navigator.clipboard?.writeText(cmd).catch(() => {});
+          playTone(440, 880, 0.05);
+          showToast(`Copied: ${cmd}`);
+        });
+      });
+    }
+
+    document.getElementById('copy-init').addEventListener('click', () => {
+      navigator.clipboard?.writeText('npx opifex-ui-motion init').catch(() => {});
+      playTone(587, 880, 0.06);
+      showToast('Copied: npx opifex-ui-motion init');
+    });
+
+    document.querySelectorAll('#cat-tabs .tab').forEach((t) => {
+      t.addEventListener('click', () => {
+        document.querySelectorAll('#cat-tabs .tab').forEach((b) => b.classList.toggle('active', b === t));
+        render(t.dataset.cat);
+      });
+    });
+
+    render('all');
+  </script>
+</body>
+</html>
